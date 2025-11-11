@@ -1,0 +1,58 @@
+INF = 9999999  # Large value to represent infinity
+
+class Graph:
+    def __init__(self, vertices):
+        self.V = vertices
+        self.G = [[0 for _ in range(vertices)] for _ in range(vertices)]
+
+    def add_edge(self, u, v, w):
+        self.G[u][v] = w
+        self.G[v][u] = w
+
+    def prim_mst(self):
+        selected = [False] * self.V   # Track selected vertices
+        selected[0] = True            # Start with the first vertex (0)
+        num_edges = 0
+        total_weight = 0
+
+        print("Minimum Spanning Tree (MST) using Prim's Algorithm ")
+        print("-----------------------------------------")
+        print("Edge\t: Weight")
+
+        while num_edges < self.V - 1:
+            minimum = INF
+            x = y = 0
+
+            # Find the smallest edge connecting selected -> unselected vertex
+            for i in range(self.V):
+                if selected[i]:
+                    for j in range(self.V):
+                        if (not selected[j]) and self.G[i][j]:
+                            if self.G[i][j] < minimum:
+                                minimum = self.G[i][j]
+                                x, y = i, j
+
+            print(f"{x} - {y}\t: {self.G[x][y]}")
+            total_weight += self.G[x][y]
+            selected[y] = True
+            num_edges += 1
+
+        print(f"\nTotal Minimum Weight: {total_weight}")
+
+
+# Main
+if __name__ == "__main__":
+    
+    print("----------------------\n1 : Main Gate\n2 : Library\n3 : IT Dept\n4 : Mechnical Dept\n----------------------")
+    g = Graph(5)
+    g.add_edge(0, 1, 9)
+    g.add_edge(0, 2, 75)
+    g.add_edge(1, 2, 95)
+    g.add_edge(1, 3, 19)
+    g.add_edge(1, 4, 42)
+    g.add_edge(2, 3, 51)
+    g.add_edge(2, 4, 66)
+    g.add_edge(3, 4, 31)
+
+    # Run Prim’s Algorithm
+    g.prim_mst()

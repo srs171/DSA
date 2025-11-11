@@ -1,0 +1,47 @@
+class Parcel:
+    def __init__(self, weight, profit):
+        self.weight = weight
+        self.profit = profit
+        self.ratio = profit / weight
+
+def fractional_knapsack(parcels, capacity):
+    # Sort parcels by profit/weight ratio in descending order
+    parcels.sort(key=lambda x: x.ratio, reverse=True)
+
+    total_profit = 0.0
+    remaining_capacity = capacity
+
+    print("\n------- Selected Parcels -------")
+    print("Weight\tProfit\tTaken(%)")
+
+    # Step 2: Pick parcels greedily
+    for parcel in parcels:
+        if remaining_capacity >= parcel.weight:
+            # Take the full parcel
+            total_profit += parcel.profit
+            remaining_capacity -= parcel.weight
+            print(f"{parcel.weight}\t{parcel.profit}\t100%")
+        else:
+            # Take fractional part
+            fraction = remaining_capacity / parcel.weight
+            total_profit += parcel.profit * fraction
+            print(f"{parcel.weight}\t{parcel.profit}\t{fraction*100:.2f}%")
+            break  # Truck is now full
+
+    print("\nMaximum Profit : ", round(total_profit, 2))
+
+
+# Main
+n = int(input("Enter number of parcels : "))
+parcels = []
+print("---------------------------")
+
+for i in range(n):
+    profit = float(input(f"Enter profit of parcel {i+1} : "))
+    weight = float(input(f"Enter weight of parcel {i+1} : "))
+    parcels.append(Parcel(weight, profit))
+
+capacity = float(input("Enter truck capacity : "))
+print("----------------------------------------")
+
+fractional_knapsack(parcels, capacity)

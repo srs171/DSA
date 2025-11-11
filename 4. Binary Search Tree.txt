@@ -1,0 +1,232 @@
+# Binary Search Tree Implementation in Python
+
+class Node:
+    def __init__(self, key):
+        self.key = key
+        self.left = None
+        self.right = None
+
+
+class BST:
+    def __init__(self):
+        self.root = None
+
+    # a) INSERT ( Handles duplicate entries )
+    def insert(self, key):
+        def _insert(root, key):
+            if root is None:
+                return Node(key)
+            if key < root.key:
+                root.left = _insert(root.left, key)
+            elif key > root.key:
+                root.right = _insert(root.right, key)
+            else:
+                print(f"Duplicate entry '{key}' ignored.")
+            return root
+
+        self.root = _insert(self.root, key)
+
+    # b) DELETE 
+    def delete(self, key):
+        def _minValueNode(node):
+            current = node
+            while current.left:
+                current = current.left
+            return current
+
+        def _delete(root, key):
+            if root is None:
+                return root
+            if key < root.key:
+                root.left = _delete(root.left, key)
+            elif key > root.key:
+                root.right = _delete(root.right, key)
+            else:
+                # Node with one or no child
+                if root.left is None:
+                    return root.right
+                elif root.right is None:
+                    return root.left
+                # Node with two children
+                temp = _minValueNode(root.right)
+                root.key = temp.key
+                root.right = _delete(root.right, temp.key)
+            return root
+
+        self.root = _delete(self.root, key)
+
+    # c) SEARCH
+    def search(self, key):
+        def _search(root, key):
+            if root is None or root.key == key:
+                return root
+            if key < root.key:
+                return _search(root.left, key)
+            return _search(root.right, key)
+
+        result = _search(self.root, key)
+        if result:
+            print(f"Key {key} found in the BST.")
+        else:
+            print(f"Key {key} not found in the BST.")
+        return result
+
+    # d) DISPLAY TREE (TRAVERSALS)
+    def inorder(self, node):
+        if node:
+            self.inorder(node.left)
+            print(node.key, end=" ")
+            self.inorder(node.right)
+
+    def preorder(self, node):
+        if node:
+            print(node.key, end=" ")
+            self.preorder(node.left)
+            self.preorder(node.right)
+
+    def postorder(self, node):
+        if node:
+            self.postorder(node.left)
+            self.postorder(node.right)
+            print(node.key, end=" ")
+
+    # e) DISPLAY DEPTH OF TREE
+    def depth(self, node):
+        if node is None:
+            return 0
+        return 1 + max(self.depth(node.left), self.depth(node.right))
+
+    # f) DISPLAY MIRROR IMAGE 
+    def mirror(self, node):
+        if node:
+            node.left, node.right = node.right, node.left
+            self.mirror(node.left)
+            self.mirror(node.right)
+
+    # g) CREATE A COPY 
+    def copy_tree(self, node):
+        if node is None:
+            return None
+        new_node = Node(node.key)
+        new_node.left = self.copy_tree(node.left)
+        new_node.right = self.copy_tree(node.right)
+        return new_node
+
+    # h) DISPLAY PARENTS WITH THEIR CHILDREN 
+    def display_parents(self, node):
+        if node:
+            if node.left or node.right:
+                print(f"Parent: {node.key}", end=" → ")
+                children = []
+                if node.left:
+                    children.append(f"L:{node.left.key}")
+                if node.right:
+                    children.append(f"R:{node.right.key}")
+                print(", ".join(children))
+            self.display_parents(node.left)
+            self.display_parents(node.right)
+
+    # i) DISPLAY LEAF NODES
+    def display_leaves(self, node):
+        if node:
+            if node.left is None and node.right is None:
+                print(node.key, end=" ")
+            self.display_leaves(node.left)
+            self.display_leaves(node.right)
+
+    # j) DISPLAY TREE LEVEL-WISE
+    def display_level_wise(self, root):
+        if root is None:
+            return
+        queue = [root]
+        level = 1
+        while queue:
+            print(f"Level {level} : ", end="")
+            next_queue = []
+            for node in queue:
+                print(node.key, end=" ")
+                if node.left:
+                    next_queue.append(node.left)
+                if node.right:
+                    next_queue.append(node.right)
+            print()
+            queue = next_queue
+            level += 1
+
+
+# MAIN FUNCTION 
+if __name__ == "__main__":
+    bst = BST()
+
+    while True:
+        print("\n --------  BST Operations  --------")
+        print("1. Insert")
+        print("2. Delete")
+        print("3. Search")
+        print("4. Display Traversals")
+        print("5. Display Depth")
+        print("6. Display Mirror Image")
+        print("7. Create Copy")
+        print("8. Display Parents with Children")
+        print("9. Display Leaf Nodes")
+        print("10. Display Tree Level-wise")
+        print("11. Exit\n------------------")
+
+        choice = input("Enter Choice : ")
+
+        if choice == '1':
+            key = int(input("Enter value to insert : "))
+            bst.insert(key)
+
+        elif choice == '2':
+            key = int(input("Enter value to delete : "))
+            bst.delete(key)
+
+        elif choice == '3':
+            key = int(input("Enter value to search : "))
+            bst.search(key)
+
+        elif choice == '4':
+            print("\nInorder : ", end="")
+            bst.inorder(bst.root)
+            print("\nPreorder : ", end="")
+            bst.preorder(bst.root)
+            print("\nPostorder : ", end="")
+            bst.postorder(bst.root)
+            print()
+
+        elif choice == '5':
+            print("Depth of Tree :", bst.depth(bst.root))
+
+        elif choice == '6':
+            bst.mirror(bst.root)
+            print("Mirror image created (Inorder traversal) : ", end="")
+            bst.inorder(bst.root)
+            print()
+
+        elif choice == '7':
+            new_tree = BST()
+            new_tree.root = bst.copy_tree(bst.root)
+            print("Copy of tree created.\nInorder traversal of copy : ", end="")
+            new_tree.inorder(new_tree.root)
+            print()
+
+        elif choice == '8':
+            print("Parent nodes with their children : ")
+            bst.display_parents(bst.root)
+
+        elif choice == '9':
+            print("Leaf nodes : ", end="")
+            bst.display_leaves(bst.root)
+            print()
+
+        elif choice == '10':
+            print("Level-wise display : ")
+            bst.display_level_wise(bst.root)
+
+        elif choice == '11':
+            print("Exiting...")
+            break
+
+        else:
+            print("Invalid choice ! Try again.")

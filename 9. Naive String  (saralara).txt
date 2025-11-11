@@ -1,0 +1,25 @@
+def naive_string_match(text, pattern):
+    n = len(text)
+    m = len(pattern)
+    result = []  # To store starting indices of matches
+
+    # Slide the pattern over text
+    for i in range(n - m + 1):
+        # Check substring of length m
+        if text[i:i+m] == pattern:
+            result.append(i)
+    return result
+
+# Main
+# Taking input from user
+text = input("Enter the text string : ")
+pattern = input("Enter the pattern to search : ")
+
+# Function call
+matches = naive_string_match(text, pattern)
+
+# Output
+if matches:
+    print("Pattern found at indices :", matches)
+else:
+    print("Pattern not found in the text.")

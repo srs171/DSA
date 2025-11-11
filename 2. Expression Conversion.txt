@@ -1,0 +1,140 @@
+#include <iostream>
+#include <cctype>
+using namespace std;
+
+// Node class for Stack
+class Node {
+public:
+char data;
+Node* next;
+};
+
+class Stack {
+private:
+Node* top;
+public:
+Stack() 
+{ 
+    top = NULL; 
+    
+}
+
+void push(char x) 
+{
+Node* newNode = new Node;
+newNode->data = x;
+newNode->next = top;
+top = newNode;
+}
+
+char pop() 
+{
+if (top == NULL) return '\0';
+char val = top->data;
+Node* temp = top;
+top = top->next;
+delete temp;
+return val;
+}
+
+char peek() 
+{
+if (top == NULL) return '\0';
+return top->data;
+}
+bool isEmpty() 
+{ 
+    return top == NULL; 
+    
+}
+};
+
+// Returns precedence of operators
+int precedence(char op) 
+{
+if (op == '^') return 3;
+
+else if (op == '*' || op == '/') return 2;
+else if (op == '+' || op == '-') return 1;
+else return -1;
+}
+bool isOperator(char c) {
+return (c == '+' || c == '-' || c == '*' || c == '/' || c == '^');
+}
+
+// Infix to Postfix Conversion using custom Stack
+string infixToPostfix(string infix) {
+Stack s;
+string postfix = "";
+for (int i = 0; i < infix.length(); i++) {
+char c = infix[i];
+if (isalnum(c)) {
+postfix += c;
+}
+else if (c == '(') {
+s.push(c);
+}
+else if (c == ')') {
+while (!s.isEmpty() && s.peek() != '(')
+postfix += s.pop();
+s.pop();
+}
+else if (isOperator(c)) {
+while (!s.isEmpty() && precedence(s.peek()) >= precedence(c))
+postfix += s.pop();
+s.push(c);
+}
+}
+while (!s.isEmpty())
+postfix += s.pop();
+return postfix;
+}
+
+// Infix to Prefix Conversion using custom Stack
+string infixToPrefix(string infix) {
+string reversedInfix = "";
+for (int i = infix.length() - 1; i >= 0; i--) {
+
+if (infix[i] == '(') reversedInfix += ')';
+else if (infix[i] == ')') reversedInfix += '(';
+else reversedInfix += infix[i];
+}
+string postfix = infixToPostfix(reversedInfix);
+string prefix = "";
+for (int i = postfix.length() - 1; i >= 0; i--) {
+prefix += postfix[i];
+}
+return prefix;
+}
+
+int main() {
+int choice;
+string expr;
+do {
+cout << "\n-------- Menu --------\n";
+cout << "1. Convert Infix to Postfix\n";
+cout << "2. Convert Infix to Prefix\n";
+cout << "3. Exit\n";
+cout << "Enter Choice : ";
+cin >> choice;
+switch (choice) {
+case 1:
+cout << "Enter Infix Expression : ";
+cin >> expr;
+cout << "Postfix : " << infixToPostfix(expr) << endl;
+break;
+case 2:
+cout << "Enter Infix Expression : ";
+cin >> expr;
+cout << "Prefix : " << infixToPrefix(expr) << endl;
+break;
+case 3:
+cout << "Exiting Program...\n";
+break;
+
+default:
+cout << "Invalid Choice ! Try again.\n";
+}
+} while (choice != 3);
+return 0;
+}

@@ -1,0 +1,54 @@
+
+def merge_sort(orders):
+    if len(orders) > 1:
+        mid = len(orders) // 2
+        left_half = orders[:mid]
+        right_half = orders[mid:]
+
+        # Recursive sorting of both halves
+        merge_sort(left_half)
+        merge_sort(right_half)
+
+        i = j = k = 0
+
+        # Merging two sorted halves
+        while i < len(left_half) and j < len(right_half):
+            if left_half[i][1] < right_half[j][1]:   # Compare delivery times
+                orders[k] = left_half[i]
+                i += 1
+            else:
+                orders[k] = right_half[j]
+                j += 1
+            k += 1
+
+        # Copy any remaining elements
+        while i < len(left_half):
+            orders[k] = left_half[i]
+            i += 1
+            k += 1
+
+        while j < len(right_half):
+            orders[k] = right_half[j]
+            j += 1
+            k += 1
+            
+def printOrders(orders):
+    for order in orders:
+        print(f"Order ID : {order[0]} , Delivery Time : {order[1]} minutes")
+
+# Main
+n = int(input("Enter number of orders : "))
+orders = []
+print("-------------------------")
+
+# Input orders as (OrderID, DeliveryTime)
+for i in range(n):
+    order_id = input(f"Enter Order ID {i+1} : ")
+    delivery_time = int(input(f"Enter delivery time (in minutes) for {order_id} : "))
+    orders.append((order_id, delivery_time))
+
+
+merge_sort(orders)
+print("\nOrders sorted by delivery time (ascending) ")
+print("--------------------------------------------------")
+printOrders(orders)
